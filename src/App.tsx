@@ -1,9 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
-import { interfaceText, languageNames, playerColorPalette, type GameStatus, type Language } from './model';
+import {
+  interfaceText,
+  languageNames,
+  playerColorPalette,
+  startPanelText,
+  type GameStatus,
+  type Language,
+} from './model';
 import { ScoreList } from './components/scorelist';
 
+const playerSetupStorageKey = 'alle-luegen-player-setup'
 
+function loadPlayerSetup(): { playerCount: number; playerNames: string[] } {
+  try {
+    const savedSetup = localStorage.getItem(playerSetupStorageKey)
+
+    if (!savedSetup) {
+      return { playerCount: 2, playerNames: ['', ''] }
+    }
+
+    const parsedSetup = JSON.parse(savedSetup) as {
+      playerCount?: unknown
+      playerNames?: unknown
+    }
+    const playerCount =
+      typeof parsedSetup.playerCount === 'number'
+        ? Math.max(2, Math.min(16, Math.floor(parsedSetup.playerCount)))
+        : 2
+    const savedNames = Array.isArray(parsedSetup.playerNames)
+      ? parsedSetup.playerNames
+      : []
+
+    return {
+      playerCount,
+      playerNames: Array.from(
+        { length: playerCount },
+        (_, index) =>
+          typeof savedNames[index] === 'string'
+            ? savedNames[index].slice(0, 30)
+            : '',
+      ),
+    }
+  } catch (error) {
+    console.warn('Unable to load saved player names', error)
+    return { playerCount: 2, playerNames: ['', ''] }
+  }
+}
 
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items]
@@ -20,18 +63,58 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 function App() {
+  const [initialPlayerSetup] = useState(loadPlayerSetup)
   const [language, setLanguage] = useState<Language | null>(null)
   const [status, setStatus] = useState<GameStatus>('language')
-  const [playerCount, setPlayerCount] = useState(2)
+  const [playerCount, setPlayerCount] = useState(
+    initialPlayerSetup.playerCount,
+  )
   const [questions, setQuestions] = useState<string[]>([])
   const [questionIndex, setQuestionIndex] = useState(0)
   const [scores, setScores] = useState<number[]>([])
   const [playerColors, setPlayerColors] = useState<string[]>([])
+  const [playerNames, setPlayerNames] = useState<string[]>(
+    initialPlayerSetup.playerNames,
+  )
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        playerSetupStorageKey,
+        JSON.stringify({ playerCount, playerNames }),
+      )
+    } catch (error) {
+      console.warn('Unable to save player names', error)
+    }
+  }, [playerCount, playerNames])
 
   const selectLanguage = (selectedLanguage: Language) => {
     setLanguage(selectedLanguage)
-    setStatus('players')
+    setStatus('rules')
   }
+
+  const updatePlayerCount = (count: number) => {
+    const nextCount = Math.max(2, Math.min(16, count))
+    setPlayerCount(nextCount)
+    setPlayerNames((currentNames) =>
+      Array.from(
+        { length: nextCount },
+        (_, index) => currentNames[index] ?? '',
+      ),
+    )
+  }
+
+  const updatePlayerName = (index: number, name: string) => {
+    setPlayerNames((currentNames) =>
+      currentNames.map((currentName, currentIndex) =>
+        currentIndex === index ? name : currentName,
+      ),
+    )
+  }
+
+  const getPlayerName = (index: number) =>
+    playerNames[index]?.trim() ||
+    `${interfaceText[language ?? 'de'].player} ${index + 1}`
 
   const startGame = async () => {
     if (!language || playerCount < 2) {
@@ -113,6 +196,37 @@ function App() {
     )
   }
 
+  if (status === 'rules') {
+    const selectedLanguage = language ?? 'de'
+    const rules = startPanelText[selectedLanguage]
+    const text = interfaceText[selectedLanguage]
+
+    return (
+      <main className="app">
+        <section className="panel rules-panel">
+          <p className="eyebrow">{text.title}</p>
+          <h1>{rules.title}</h1>
+          <div className="rules-grid">
+            <section className="rules-language">
+              <ul>
+                {rules.rules.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          <button
+            type="button"
+            className="start-button"
+            onClick={() => setStatus('players')}
+          >
+            {text.start}
+          </button>
+        </section>
+      </main>
+    )
+  }
+
   const text = interfaceText[language ?? 'de']
 
   if (status === 'players') {
@@ -132,11 +246,7 @@ function App() {
               <button
                 type="button"
                 className="counter-button"
-                onClick={() =>
-                  setPlayerCount((currentCount) =>
-                    Math.max(2, currentCount - 1),
-                  )
-                }
+                onClick={() => updatePlayerCount(playerCount - 1)}
                 disabled={playerCount <= 2}
                 aria-label={text.decrease}
               >
@@ -148,22 +258,39 @@ function App() {
                 max="16"
                 required
                 value={playerCount}
-                onChange={(event) => setPlayerCount(Number(event.target.value))}
+                onChange={(event) =>
+                  updatePlayerCount(Number(event.target.value))
+                }
                 aria-label={text.playerCount}
               />
               <button
                 type="button"
                 className="counter-button"
-                onClick={() =>
-                  setPlayerCount((currentCount) =>
-                    Math.min(16, currentCount + 1),
-                  )
-                }
+                onClick={() => updatePlayerCount(playerCount + 1)}
                 disabled={playerCount >= 16}
                 aria-label={text.increase}
               >
                 +
               </button>
+            </div>
+            <div className="player-names">
+              {Array.from({ length: playerCount }, (_, index) => (
+                <label className="player-name-field" key={index}>
+                  <span>
+                    {text.playerName} {index + 1}
+                  </span>
+                  <input
+                    type="text"
+                    className="player-name-input"
+                    value={playerNames[index] ?? ''}
+                    onChange={(event) =>
+                      updatePlayerName(index, event.target.value)
+                    }
+                    placeholder={`${text.player} ${index + 1}`}
+                    maxLength={30}
+                  />
+                </label>
+              ))}
             </div>
             <button type="submit" className="start-button">
               {text.start}
@@ -206,6 +333,7 @@ function App() {
             scores={scores}
             text={text}
             playerColors={playerColors}
+            getPlayerName={getPlayerName}
           />
         </section>
       </main>
@@ -225,7 +353,7 @@ function App() {
           className="current-player"
           style={{ backgroundColor: playerColors[questionIndex % playerCount] }}
         >
-          {text.player} {questionIndex % playerCount + 1}
+          {getPlayerName(questionIndex % playerCount)}
         </p>
         <h1 className="question">{questions[questionIndex]}</h1>
         <div className="answer-buttons">
@@ -250,6 +378,7 @@ function App() {
           scores={scores}
           text={text}
           playerColors={playerColors}
+          getPlayerName={getPlayerName}
         />
       </section>
     </main>

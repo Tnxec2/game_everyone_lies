@@ -27,6 +27,7 @@
 }
 
 .language-panel h1,
+.rules-panel h1,
 .player-panel h1,
 .status-panel h1,
 .question {
@@ -35,10 +36,50 @@
 }
 
 .language-panel h1,
+.rules-panel h1,
 .player-panel h1,
 .status-panel h1 {
   font-size: clamp(2.2rem, 8vw, 4.5rem);
   line-height: 1.05;
+}
+
+.rules-panel {
+  width: min(720px, 100%);
+  text-align: center;
+}
+
+.rules-grid {
+  margin: 36px 0;
+  text-align: left;
+}
+
+.rules-language {
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rules-language h2 {
+  margin: 0 0 14px;
+  color: #f6c945;
+  font-size: 1.15rem;
+}
+
+.rules-language ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #d7dae5;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.rules-language li + li {
+  margin-top: 8px;
+}
+
+.rules-panel .start-button {
+  width: 100%;
 }
 
 .language-list {
@@ -91,6 +132,25 @@
   font-size: 1.25rem;
   font-weight: 700;
   text-align: center;
+}
+
+.player-names {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.player-name-field {
+  display: grid;
+  gap: 6px;
+  color: #aeb4c7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.player-form .player-name-input {
+  text-align: left;
 }
 
 .counter-button {
@@ -276,4 +336,5 @@
   .answer-buttons {
     grid-template-columns: 1fr;
   }
+
 }

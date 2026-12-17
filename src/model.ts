@@ -2,6 +2,7 @@ export type Language = 'de' | 'en' | 'ru'
 
 export type GameStatus =
   | 'language'
+  | 'rules'
   | 'players'
   | 'loading'
   | 'playing'
@@ -14,11 +15,45 @@ export const languageNames: Record<Language, string> = {
   ru: 'Русский',
 }
 
+export const startPanelText = {
+  de: {
+    title: 'Spielregeln',
+    rules: [
+      'Mindestens zwei Spieler nehmen teil.',
+      'Jeder Spieler bekommt der Reihe nach eine Frage.',
+      'Gib Antwort. Immer Lüge. Sei schnell!',
+      'Andere Spieler entscheiden: war die Antwort eine Lüge und schnell genug, dann drücke "Pass", sonst "Ne".',
+      'Am Ende gewinnt der Spieler mit den meisten Punkten.',
+    ],
+  },
+  en: {
+    title: 'Game Rules',
+    rules: [
+      'At least two players take part.',
+      'Each player receives a question in turn.',
+      'Give an answer. But always a lie. Be quick!',
+      'Other players decide: if the answer was a lie and quick enough, press "Pass", otherwise press "No".',
+      'At the end, the player with the most points wins.',
+    ],
+  },
+  ru: {
+    title: 'Правила игры',
+    rules: [
+      'Участвуют минимум два игрока.',
+      'Каждый игрок по очереди получает вопрос.',
+      'Дайте ответ. Но всегда лгите. Будьте быстры!',
+      'Другие игроки решают: если ответ был ложью и был дан быстро, нажмите "Пас", иначе нажмите "Нет".',
+      'В конце победит игрок с наибольшим количеством очков.',
+    ],
+  },
+} satisfies Record<Language, { title: string; rules: string[] }>
+
 export const interfaceText = {
   de: {
     title: 'Alle lügen! (Weihnachtsedition)',
     choose: 'Sprache wählen',
     playerCount: 'Anzahl der Spieler',
+    playerName: 'Spielname',
     decrease: 'Einen Spieler weniger',
     increase: 'Einen Spieler mehr',
     start: 'Spiel starten',
@@ -37,6 +72,7 @@ export const interfaceText = {
     title: 'Everyone Lies! (Christmas Edition)',
     choose: 'Choose a language',
     playerCount: 'Number of players',
+    playerName: 'Player name',
     decrease: 'One fewer player',
     increase: 'One more player',
     start: 'Start game',
@@ -55,6 +91,7 @@ export const interfaceText = {
     title: 'Все лгут! (Рождественская версия)',
     choose: 'Выберите язык',
     playerCount: 'Количество игроков',
+    playerName: 'Имя игрока',
     decrease: 'Убрать одного игрока',
     increase: 'Добавить одного игрока',
     start: 'Начать игру',
