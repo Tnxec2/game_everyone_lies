@@ -95,7 +95,7 @@ function App() {
       <main className="app">
         <section className="panel language-panel">
           <p className="eyebrow">{ interfaceText.en.title}!</p>
-          <h1>Sprache wählen</h1>
+          <h1>Select a language</h1>
           <div className="language-list">
             {(Object.keys(languageNames) as Language[]).map((code) => (
               <button
