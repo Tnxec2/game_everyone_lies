@@ -16,7 +16,7 @@ export const languageNames: Record<Language, string> = {
 
 export const interfaceText = {
   de: {
-    title: 'Alle lügen!',
+    title: 'Alle lügen! (Weihnachtsedition)',
     choose: 'Sprache wählen',
     playerCount: 'Anzahl der Spieler',
     decrease: 'Einen Spieler weniger',
@@ -34,7 +34,7 @@ export const interfaceText = {
     error: 'Die Fragen konnten nicht geladen werden.',
   },
   en: {
-    title: 'Everyone Lies!',
+    title: 'Everyone Lies! (Christmas Edition)',
     choose: 'Choose a language',
     playerCount: 'Number of players',
     decrease: 'One fewer player',
@@ -52,7 +52,7 @@ export const interfaceText = {
     error: 'The questions could not be loaded.',
   },
   ru: {
-    title: 'Все лгут!',
+    title: 'Все лгут! (Рождественская версия)',
     choose: 'Выберите язык',
     playerCount: 'Количество игроков',
     decrease: 'Убрать одного игрока',
