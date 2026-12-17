@@ -234,7 +234,7 @@ function App() {
             className="answer-button pass-button"
             onClick={() => answerQuestion(true)}
           >
-            <img src="/pass-icon.svg" alt="" aria-hidden="true" />
+            <img src="./pass-icon.svg" alt="" aria-hidden="true" />
             {text.pass}
           </button>
           <button
@@ -242,7 +242,7 @@ function App() {
             className="answer-button no-button"
             onClick={() => answerQuestion(false)}
           >
-            <img src="/no-icon.svg" alt="" aria-hidden="true" />
+            <img src="./no-icon.svg" alt="" aria-hidden="true" />
             {text.no}
           </button>
         </div>
