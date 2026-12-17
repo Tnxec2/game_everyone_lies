@@ -1,6 +1,6 @@
 # Alle Lügen
 
-Eine React-App für das Partyspiel „Alle Lügen!“.
+Eine React-App für das Partyspiel „Alle Lügen! Weihnachtsedition.
 
 ## Spielablauf
 
