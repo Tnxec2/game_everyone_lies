@@ -2,6 +2,9 @@
 
 Eine React-App für das Partyspiel „Alle Lügen! Weihnachtsedition.
 
+
+(Game on Github)[https://tnxec2.github.io/game_everyone_lies/]
+
 ## Spielablauf
 
 1. Sprache auswählen: Deutsch, Russisch oder English.
