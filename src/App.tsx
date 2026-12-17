@@ -41,7 +41,7 @@ function App() {
     setStatus('loading')
 
     try {
-      const response = await fetch(`/data/data_${language}.txt`)
+      const response = await fetch(`./data/data_${language}.txt`)
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
