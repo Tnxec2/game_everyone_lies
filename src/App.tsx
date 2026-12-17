@@ -1,0 +1,261 @@
+import { useState } from 'react'
+import './App.css'
+import { interfaceText, languageNames, playerColorPalette, type GameStatus, type Language } from './model';
+import { ScoreList } from './components/scorelist';
+
+
+
+function shuffle<T>(items: T[]): T[] {
+  const shuffled = [...items]
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[index],
+    ]
+  }
+
+  return shuffled
+}
+
+function App() {
+  const [language, setLanguage] = useState<Language | null>(null)
+  const [status, setStatus] = useState<GameStatus>('language')
+  const [playerCount, setPlayerCount] = useState(2)
+  const [questions, setQuestions] = useState<string[]>([])
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [scores, setScores] = useState<number[]>([])
+  const [playerColors, setPlayerColors] = useState<string[]>([])
+
+  const selectLanguage = (selectedLanguage: Language) => {
+    setLanguage(selectedLanguage)
+    setStatus('players')
+  }
+
+  const startGame = async () => {
+    if (!language || playerCount < 2) {
+      return
+    }
+
+    setStatus('loading')
+
+    try {
+      const response = await fetch(`/data/data_${language}.txt`)
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+
+      const text = await response.text()
+      const loadedQuestions = text
+        .split(/\r?\n/)
+        .map((question) => question.trim())
+        .filter(Boolean)
+
+      if (loadedQuestions.length === 0) {
+        throw new Error('The question file is empty')
+      }
+
+      const questtionsProUser = loadedQuestions.length / playerCount
+      const questionsToUse = Math.floor(questtionsProUser) * playerCount
+
+      setQuestions(shuffle(loadedQuestions.slice(0, questionsToUse)))
+      setQuestionIndex(0)
+
+      setScores(Array.from({ length: playerCount }, () => 0))
+      setPlayerColors(shuffle(playerColorPalette).slice(0, playerCount))
+      setStatus('playing')
+    } catch (error) {
+      console.error('Unable to load game questions', error)
+      setStatus('error')
+    }
+  }
+
+  const answerQuestion = (passed: boolean) => {
+    const currentPlayer = questionIndex % playerCount
+
+    if (passed) {
+      setScores((currentScores) =>
+        currentScores.map((score, index) =>
+          index === currentPlayer ? score + 1 : score,
+        ),
+      )
+    }
+
+    if (questionIndex + 1 < questions.length) {
+      setQuestionIndex((currentIndex) => currentIndex + 1)
+    } else {
+      setStatus('finished')
+    }
+  }
+
+  if (status === 'language') {
+    return (
+      <main className="app">
+        <section className="panel language-panel">
+          <p className="eyebrow">Alle lügen!</p>
+          <h1>Sprache wählen</h1>
+          <div className="language-list">
+            {(Object.keys(languageNames) as Language[]).map((code) => (
+              <button
+                type="button"
+                className="language-button"
+                key={code}
+                onClick={() => selectLanguage(code)}
+              >
+                {languageNames[code]}
+              </button>
+            ))}
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  const text = interfaceText[language ?? 'de']
+
+  if (status === 'players') {
+    return (
+      <main className="app">
+        <section className="panel player-panel">
+          <p className="eyebrow">{text.title}</p>
+          <h1>{text.playerCount}</h1>
+          <form
+            className="player-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void startGame()
+            }}
+          >
+            <div className="player-counter">
+              <button
+                type="button"
+                className="counter-button"
+                onClick={() =>
+                  setPlayerCount((currentCount) =>
+                    Math.max(2, currentCount - 1),
+                  )
+                }
+                disabled={playerCount <= 2}
+                aria-label={text.decrease}
+              >
+                -
+              </button>
+              <input
+                type="number"
+                min="2"
+                max="16"
+                required
+                value={playerCount}
+                onChange={(event) => setPlayerCount(Number(event.target.value))}
+                aria-label={text.playerCount}
+              />
+              <button
+                type="button"
+                className="counter-button"
+                onClick={() =>
+                  setPlayerCount((currentCount) =>
+                    Math.min(16, currentCount + 1),
+                  )
+                }
+                disabled={playerCount >= 16}
+                aria-label={text.increase}
+              >
+                +
+              </button>
+            </div>
+            <button type="submit" className="start-button">
+              {text.start}
+            </button>
+          </form>
+        </section>
+      </main>
+    )
+  }
+
+  if (status === 'loading') {
+    return (
+      <main className="app">
+        <section className="panel status-panel" aria-live="polite">
+          <p className="eyebrow">{text.title}</p>
+          <h1>{text.loading}</h1>
+        </section>
+      </main>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <main className="app">
+        <section className="panel status-panel" role="alert">
+          <p className="eyebrow">{text.title}</p>
+          <h1>{text.error}</h1>
+        </section>
+      </main>
+    )
+  }
+
+  if (status === 'finished') {
+    return (
+      <main className="app">
+        <section className="panel status-panel finished-panel">
+          <p className="eyebrow">{text.title}</p>
+          <h1>{text.finished}</h1>
+          <ScoreList
+            scores={scores}
+            text={text}
+            playerColors={playerColors}
+          />
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className="app">
+      <section className="panel game-panel">
+        <p className="eyebrow">{text.title}</p>
+        <p className="question-count">
+          {text.round}: { Math.floor((questionIndex + 1) / playerCount) + 1 } / { Math.floor(questions.length / playerCount) }
+          <br />
+          {text.question}: {questionIndex + 1} / {questions.length}
+        </p>
+        <p
+          className="current-player"
+          style={{ backgroundColor: playerColors[questionIndex % playerCount] }}
+        >
+          {text.player} {questionIndex % playerCount + 1}
+        </p>
+        <h1 className="question">{questions[questionIndex]}</h1>
+        <div className="answer-buttons">
+          <button
+            type="button"
+            className="answer-button pass-button"
+            onClick={() => answerQuestion(true)}
+          >
+            <img src="/pass-icon.svg" alt="" aria-hidden="true" />
+            {text.pass}
+          </button>
+          <button
+            type="button"
+            className="answer-button no-button"
+            onClick={() => answerQuestion(false)}
+          >
+            <img src="/no-icon.svg" alt="" aria-hidden="true" />
+            {text.no}
+          </button>
+        </div>
+        <ScoreList
+          scores={scores}
+          text={text}
+          playerColors={playerColors}
+        />
+      </section>
+    </main>
+  )
+}
+
+
+
+export default App
