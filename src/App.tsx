@@ -14,6 +14,8 @@ import { ScoreList } from './components/scorelist';
 const playerSetupStorageKey = 'alle-luegen-player-setup'
 const gameSetupStorageKey = 'alle-luegen-game-setup'
 
+const TimerDuration = 5 // seconds
+
 function loadPlayerSetup(): { playerCount: number; playerNames: string[] } {
   try {
     const savedSetup = localStorage.getItem(playerSetupStorageKey)
@@ -55,10 +57,10 @@ function shuffle<T>(items: T[]): T[] {
 
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1))
-    ;[shuffled[index], shuffled[randomIndex]] = [
-      shuffled[randomIndex],
-      shuffled[index],
-    ]
+      ;[shuffled[index], shuffled[randomIndex]] = [
+        shuffled[randomIndex],
+        shuffled[index],
+      ]
   }
 
   return shuffled
@@ -84,6 +86,11 @@ function App() {
   const [initialPlayerSetup] = useState(loadPlayerSetup)
   const [language, setLanguage] = useState<Language | null>(null)
   const [status, setStatus] = useState<GameStatus>('language')
+
+  const [withTimeout, setWithTimeout] = useState(false)
+  const [playerStart, setPlayerStart] = useState(false)
+  const [timer, setTimer] = useState<number | null>(null)
+
   const [playerCount, setPlayerCount] = useState(
     initialPlayerSetup.playerCount,
   )
@@ -120,6 +127,8 @@ function App() {
         setQuestionIndex(parsedSetup.questionIndex)
         setPlayerColors(parsedSetup.playerColors)
         setStatus(parsedSetup.status)
+        setWithTimeout(parsedSetup.withTimeout)
+        setTimer(parsedSetup.timer)
       }
     } catch (error) {
       console.warn('Unable to load saved game setup', error)
@@ -137,9 +146,29 @@ function App() {
         currentPlayerIndex: questionIndex % playerCount,
         questionIndex,
         playerColors,
+        withTimeout,
+        timer,
       })
     }
   }, [language, status, questions, scores, questionIndex, playerColors, playerCount])
+
+  // count timer down if it is running
+  useEffect(() => {
+    if (timer === null) {
+      return
+    }
+
+    if (timer <= 0) {
+      // answerQuestion(false)
+      return
+    }
+
+    const timerId = setTimeout(() => {
+      setTimer((currentTimer) => (currentTimer !== null ? currentTimer - 1 : null))
+    }, 1000)
+
+    return () => clearTimeout(timerId)
+  }, [timer])
 
   useEffect(() => {
     try {
@@ -232,6 +261,8 @@ function App() {
 
     if (questionIndex + 1 < questions.length) {
       setQuestionIndex((currentIndex) => currentIndex + 1)
+      setTimer(null) // Reset timer for the next question
+      setPlayerStart(false) // Reset player start for the next question
     } else {
       setStatus('finished')
       clearGameSetup()
@@ -245,13 +276,15 @@ function App() {
     setScores([])
     clearGameSetup()
     setStatus('language')
+    setWithTimeout(false)
+    setTimer(null)
   }
 
   if (status === 'language') {
     return (
       <main className="app">
         <section className="panel language-panel">
-          <p className="eyebrow">{ interfaceText.en.title}!</p>
+          <p className="eyebrow">{interfaceText.en.title}!</p>
           <h1>Select a language</h1>
           <div className="language-list">
             {(Object.keys(languageNames) as Language[]).map((code) => (
@@ -295,6 +328,14 @@ function App() {
             onClick={() => setStatus('players')}
           >
             {text.start}
+          </button>
+          <button
+            type="button"
+            className="start-button"
+            style={{marginTop: '1em'}}
+            onClick={() => { setWithTimeout(true); setStatus('players') }}
+          >
+            {text.startWithTimeout}
           </button>
         </section>
       </main>
@@ -420,35 +461,87 @@ function App() {
       <section className="panel game-panel">
         <p className="eyebrow">{text.title}</p>
         <p className="question-count">
-          {text.round}: { Math.floor((questionIndex + 1) / playerCount) + 1 } / { Math.floor(questions.length / playerCount) }
+          {text.round}: {Math.floor((questionIndex + 1) / playerCount) + 1} / {Math.floor(questions.length / playerCount)}
           <br />
           {text.question}: {questionIndex + 1} / {questions.length}
         </p>
-        <p
-          className="current-player"
-          style={{ backgroundColor: playerColors[questionIndex % playerCount] }}
-        >
-          {getPlayerName(questionIndex % playerCount)}
-        </p>
-        <h1 className="question">{questions[questionIndex]}</h1>
-        <div className="answer-buttons">
-          <button
-            type="button"
-            className="answer-button pass-button"
-            onClick={() => answerQuestion(true)}
-          >
-            <img src="./pass-icon.svg" alt="" aria-hidden="true" />
-            {text.pass}
-          </button>
-          <button
-            type="button"
-            className="answer-button no-button"
-            onClick={() => answerQuestion(false)}
-          >
-            <img src="./no-icon.svg" alt="" aria-hidden="true" />
-            {text.no}
-          </button>
-        </div>
+        {
+          (withTimeout) ?
+            (timer == null ? (
+              <button
+                type="button"
+                className="start-timer-button"
+                style={{backgroundColor: playerColors[questionIndex % playerCount]}}
+                onClick={() => setTimer(TimerDuration)}
+              >
+                <h1>{getPlayerName(questionIndex % playerCount)}</h1>
+                <h2 style={{color: 'black', marginTop: '1rem'}}>{questions[questionIndex]}</h2>
+              </button>
+            )
+            : (
+              <>
+              <p
+                className="current-player"
+                style={{ backgroundColor: playerColors[questionIndex % playerCount] }}
+              >
+                {getPlayerName(questionIndex % playerCount)}
+              </p>
+              <h1 className="question">{questions[questionIndex]}</h1>
+
+              <p className='timer'>Timer: 
+              { timer <= 0 ? (
+                <span className="timer-expired"> {text.timeExpired}</span>
+              ) : <span className="timer"> {timer}</span>}
+              </p>
+              <div className="answer-buttons">
+                <button
+                  type="button"
+                  className="answer-button pass-button"
+                  onClick={() => answerQuestion(true)}
+                >
+                  <img src="./pass-icon.svg" alt="" aria-hidden="true" />
+                  {text.pass}
+                </button>
+                <button
+                  type="button"
+                  className="answer-button no-button"
+                  onClick={() => answerQuestion(false)}
+                >
+                  <img src="./no-icon.svg" alt="" aria-hidden="true" />
+                  {text.no}
+                </button>
+              </div>
+            </>
+            )) : (
+              <>
+              <p
+                className="current-player"
+                style={{ backgroundColor: playerColors[questionIndex % playerCount] }}
+              >
+                {getPlayerName(questionIndex % playerCount)}
+              </p>
+              <h1 className="question">{questions[questionIndex]}</h1>
+              <div className="answer-buttons">
+                <button
+                  type="button"
+                  className="answer-button pass-button"
+                  onClick={() => answerQuestion(true)}
+                >
+                  <img src="./pass-icon.svg" alt="" aria-hidden="true" />
+                  {text.pass}
+                </button>
+                <button
+                  type="button"
+                  className="answer-button no-button"
+                  onClick={() => answerQuestion(false)}
+                >
+                  <img src="./no-icon.svg" alt="" aria-hidden="true" />
+                  {text.no}
+                </button>
+              </div>
+            </>)
+        }
+
         <ScoreList
           scores={scores}
           text={text}
@@ -456,12 +549,12 @@ function App() {
           getPlayerName={getPlayerName}
         />
         <button
-            type="button"
-            className="new-game-button"
-            onClick={() => newGame()}
-          >
-            {text.newGame}
-          </button>
+          type="button"
+          className="new-game-button"
+          onClick={() => newGame()}
+        >
+          {text.newGame}
+        </button>
       </section>
     </main>
   )

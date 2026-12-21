@@ -23,6 +23,8 @@ export type GameSetup = {
   currentPlayerIndex: number,
   questionIndex: number,
   playerColors: string[],
+  withTimeout: boolean,
+  timer: number | null,
 }
 
 export const startPanelText = {
@@ -67,6 +69,7 @@ export const interfaceText = {
     decrease: 'Einen Spieler weniger',
     increase: 'Einen Spieler mehr',
     start: 'Spiel starten',
+    startWithTimeout: 'Spiel starten mit Zeitlimit',
     player: 'Spieler',
     loading: 'Fragen werden geladen…',
     round: 'Runde',
@@ -78,6 +81,8 @@ export const interfaceText = {
     finished: 'Das Spiel ist zu Ende!',
     error: 'Die Fragen konnten nicht geladen werden.',
     newGame: 'Neues Spiel',
+    timer: 'Timer',
+    timeExpired: 'Die Zeit ist abgelaufen!',
   },
   en: {
     title: 'Everyone Lies! (Christmas Edition)',
@@ -87,6 +92,7 @@ export const interfaceText = {
     decrease: 'One fewer player',
     increase: 'One more player',
     start: 'Start game',
+    startWithTimeout: 'Start game with timeout',
     player: 'Player',
     loading: 'Loading questions…',
     round: 'Round',
@@ -98,6 +104,8 @@ export const interfaceText = {
     finished: 'The game is over!',
     error: 'The questions could not be loaded.',
     newGame: 'New Game',
+    timer: 'Timer',
+    timeExpired: 'Time has expired!',
   },
   ru: {
     title: 'Все лгут! (Рождественская версия)',
@@ -107,6 +115,7 @@ export const interfaceText = {
     decrease: 'Убрать одного игрока',
     increase: 'Добавить одного игрока',
     start: 'Начать игру',
+    startWithTimeout: 'Начать игру с таймером',
     player: 'Игрок',
     loading: 'Загружаем вопросы…',
     round: 'Раунд',
@@ -118,19 +127,21 @@ export const interfaceText = {
     finished: 'Игра окончена!',
     error: 'Не удалось загрузить вопросы.',
     newGame: 'Новая игра',
+    timer: 'Таймер',
+    timeExpired: 'Время вышло!',
   },
 } satisfies Record<Language, Record<string, string>>
 
 export const playerColorPalette = [
   '#FF0000',
   '#00FFFF',
-  '#0000FF',
-  '#00008B',
+  '#6363FC',
+  '#FF682C',
   '#ADD8E6',
-  '#800080',
+  '#C900C9',
   '#FFFF00',
   '#00FF00',
-  '#FF00FF',
+  '#FF68FF',
   '#FFC0CB',
   '#C0C0C0',
   '#FFA500',
