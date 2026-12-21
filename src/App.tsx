@@ -88,7 +88,6 @@ function App() {
   const [status, setStatus] = useState<GameStatus>('language')
 
   const [withTimeout, setWithTimeout] = useState(false)
-  const [playerStart, setPlayerStart] = useState(false)
   const [timer, setTimer] = useState<number | null>(null)
 
   const [playerCount, setPlayerCount] = useState(
@@ -262,7 +261,6 @@ function App() {
     if (questionIndex + 1 < questions.length) {
       setQuestionIndex((currentIndex) => currentIndex + 1)
       setTimer(null) // Reset timer for the next question
-      setPlayerStart(false) // Reset player start for the next question
     } else {
       setStatus('finished')
       clearGameSetup()
