@@ -15,6 +15,16 @@ export const languageNames: Record<Language, string> = {
   ru: 'Русский',
 }
 
+export type GameSetup = {
+  language: Language,
+  status: GameStatus,
+  questions: string[],
+  scores: number[],
+  currentPlayerIndex: number,
+  questionIndex: number,
+  playerColors: string[],
+}
+
 export const startPanelText = {
   de: {
     title: 'Spielregeln',
@@ -67,6 +77,7 @@ export const interfaceText = {
     score: 'Spielstand',
     finished: 'Das Spiel ist zu Ende!',
     error: 'Die Fragen konnten nicht geladen werden.',
+    newGame: 'Neues Spiel',
   },
   en: {
     title: 'Everyone Lies! (Christmas Edition)',
@@ -86,6 +97,7 @@ export const interfaceText = {
     score: 'Score',
     finished: 'The game is over!',
     error: 'The questions could not be loaded.',
+    newGame: 'New Game',
   },
   ru: {
     title: 'Все лгут! (Рождественская версия)',
@@ -105,6 +117,7 @@ export const interfaceText = {
     score: 'Счёт',
     finished: 'Игра окончена!',
     error: 'Не удалось загрузить вопросы.',
+    newGame: 'Новая игра',
   },
 } satisfies Record<Language, Record<string, string>>
 

@@ -276,6 +276,19 @@
   transform: translateY(-2px);
 }
 
+.new-game-button {
+  margin-top: 36px;
+  padding: 17px 24px;
+  border: 0;
+  border-radius: 14px;
+  color: #15161d;
+  background: #f6c945;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .score-list {
   margin-top: 36px;
   padding-top: 28px;

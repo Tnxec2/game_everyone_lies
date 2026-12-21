@@ -5,12 +5,14 @@ import {
   languageNames,
   playerColorPalette,
   startPanelText,
+  type GameSetup,
   type GameStatus,
   type Language,
 } from './model';
 import { ScoreList } from './components/scorelist';
 
 const playerSetupStorageKey = 'alle-luegen-player-setup'
+const gameSetupStorageKey = 'alle-luegen-game-setup'
 
 function loadPlayerSetup(): { playerCount: number; playerNames: string[] } {
   try {
@@ -62,6 +64,22 @@ function shuffle<T>(items: T[]): T[] {
   return shuffled
 }
 
+function clearGameSetup() {
+  try {
+    localStorage.removeItem(gameSetupStorageKey)
+  } catch (error) {
+    console.warn('Unable to clear saved player names', error)
+  }
+}
+
+function saveGameSetup(setup: GameSetup) {
+  try {
+    localStorage.setItem(gameSetupStorageKey, JSON.stringify(setup))
+  } catch (error) {
+    console.warn('Unable to save game setup', error)
+  }
+}
+
 function App() {
   const [initialPlayerSetup] = useState(loadPlayerSetup)
   const [language, setLanguage] = useState<Language | null>(null)
@@ -76,6 +94,52 @@ function App() {
   const [playerNames, setPlayerNames] = useState<string[]>(
     initialPlayerSetup.playerNames,
   )
+
+  useEffect(() => {
+    try {
+      const savedSetup = localStorage.getItem(gameSetupStorageKey)
+
+      if (!savedSetup) {
+        return
+      }
+
+      const parsedSetup = JSON.parse(savedSetup) as GameSetup
+
+      if (
+        typeof parsedSetup.language === 'string' &&
+        typeof parsedSetup.status === 'string' &&
+        Array.isArray(parsedSetup.questions) &&
+        Array.isArray(parsedSetup.scores) &&
+        typeof parsedSetup.currentPlayerIndex === 'number' &&
+        typeof parsedSetup.questionIndex === 'number' &&
+        Array.isArray(parsedSetup.playerColors)
+      ) {
+        setLanguage(parsedSetup.language)
+        setQuestions(parsedSetup.questions)
+        setScores(parsedSetup.scores)
+        setQuestionIndex(parsedSetup.questionIndex)
+        setPlayerColors(parsedSetup.playerColors)
+        setStatus(parsedSetup.status)
+      }
+    } catch (error) {
+      console.warn('Unable to load saved game setup', error)
+    }
+  }, [])
+
+
+  useEffect(() => {
+    if (language && status === 'playing') {
+      saveGameSetup({
+        language,
+        status,
+        questions,
+        scores,
+        currentPlayerIndex: questionIndex % playerCount,
+        questionIndex,
+        playerColors,
+      })
+    }
+  }, [language, status, questions, scores, questionIndex, playerColors, playerCount])
 
   useEffect(() => {
     try {
@@ -170,7 +234,17 @@ function App() {
       setQuestionIndex((currentIndex) => currentIndex + 1)
     } else {
       setStatus('finished')
+      clearGameSetup()
     }
+  }
+
+  const newGame = () => {
+    setLanguage(null)
+    setQuestions([])
+    setQuestionIndex(0)
+    setScores([])
+    clearGameSetup()
+    setStatus('language')
   }
 
   if (status === 'language') {
@@ -340,6 +414,7 @@ function App() {
     )
   }
 
+
   return (
     <main className="app">
       <section className="panel game-panel">
@@ -380,6 +455,13 @@ function App() {
           playerColors={playerColors}
           getPlayerName={getPlayerName}
         />
+        <button
+            type="button"
+            className="new-game-button"
+            onClick={() => newGame()}
+          >
+            {text.newGame}
+          </button>
       </section>
     </main>
   )
