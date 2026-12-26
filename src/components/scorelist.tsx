@@ -1,4 +1,4 @@
-import type { interfaceText, Language } from "../model"
+import type { interfaceText, Language, Score } from "../model"
 
 export function ScoreList({
   scores,
@@ -6,7 +6,7 @@ export function ScoreList({
   playerColors,
   getPlayerName,
 }: {
-  scores: number[]
+  scores: Score[]
   text: (typeof interfaceText)[Language]
   playerColors: string[]
   getPlayerName: (index: number) => string
@@ -15,16 +15,17 @@ export function ScoreList({
     <div className="score-list">
       <p className="score-title">{text.score}</p>
       <div className="score-grid">
-        {scores.map((score, index) => (
+        {scores
+        .map(score => (
           <div
             className="score-item"
-            key={index}
-            style={{ borderLeftColor: playerColors[index] }}
+            key={score.playerIndex}
+            style={{ borderLeftColor: playerColors[score.playerIndex] }}
           >
-            <span style={{ color: playerColors[index] }}>
-              {getPlayerName(index)}
+            <span style={{ color: playerColors[score.playerIndex] }}>
+              {getPlayerName(score.playerIndex)}
             </span>
-            <strong>{score}</strong>
+            <strong>{score.score}</strong>
           </div>
         ))}
       </div>

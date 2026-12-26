@@ -8,6 +8,7 @@ import {
   type GameSetup,
   type GameStatus,
   type Language,
+  type Score,
 } from './model';
 import { ScoreList } from './components/scorelist';
 
@@ -95,7 +96,7 @@ function App() {
   )
   const [questions, setQuestions] = useState<string[]>([])
   const [questionIndex, setQuestionIndex] = useState(0)
-  const [scores, setScores] = useState<number[]>([])
+  const [scores, setScores] = useState<Score[]>([])
   const [playerColors, setPlayerColors] = useState<string[]>([])
   const [playerNames, setPlayerNames] = useState<string[]>(
     initialPlayerSetup.playerNames,
@@ -236,9 +237,10 @@ function App() {
       const questionsToUse = Math.floor(questtionsProUser) * playerCount
 
       setQuestions(shuffle(loadedQuestions.slice(0, questionsToUse)))
+      
       setQuestionIndex(0)
 
-      setScores(Array.from({ length: playerCount }, () => 0))
+      setScores(Array.from({ length: playerCount }, (_, index) => ({ playerIndex: index, score: 0 })))
       setPlayerColors(shuffle(playerColorPalette).slice(0, playerCount))
       setStatus('playing')
     } catch (error) {
@@ -252,9 +254,9 @@ function App() {
 
     if (passed) {
       setScores((currentScores) =>
-        currentScores.map((score, index) =>
-          index === currentPlayer ? score + 1 : score,
-        ),
+        currentScores.map((score) =>
+          score.playerIndex === currentPlayer ? { ...score, score: score.score + 1 } : score,
+        )
       )
     }
 
@@ -443,7 +445,7 @@ function App() {
           <p className="eyebrow">{text.title}</p>
           <h1>{text.finished}</h1>
           <ScoreList
-            scores={scores}
+            scores={scores.sort((a, b) => b.score - a.score)}
             text={text}
             playerColors={playerColors}
             getPlayerName={getPlayerName}
@@ -541,7 +543,7 @@ function App() {
         }
 
         <ScoreList
-          scores={scores}
+          scores={scores.sort((a, b) => b.playerIndex - a.playerIndex)}
           text={text}
           playerColors={playerColors}
           getPlayerName={getPlayerName}

@@ -19,12 +19,17 @@ export type GameSetup = {
   language: Language,
   status: GameStatus,
   questions: string[],
-  scores: number[],
+  scores: Score[],
   currentPlayerIndex: number,
   questionIndex: number,
   playerColors: string[],
   withTimeout: boolean,
   timer: number | null,
+}
+
+export type Score = {
+  playerIndex: number,
+  score: number,
 }
 
 export const startPanelText = {
